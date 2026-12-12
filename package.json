@@ -1,0 +1,483 @@
+{
+  "name": "dispatch",
+  "displayName": "Dispatch",
+  "description": "Commit and deploy from one place: changelists, upload on commit over FTP or SFTP, a Remote Host browser, the Git log, clone, and a Database view.",
+  "version": "0.6.1",
+  "publisher": "local",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.106.0"
+  },
+  "categories": [
+    "SCM Providers",
+    "Other"
+  ],
+  "main": "./src/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "extensionDependencies": [
+    "vscode.git"
+  ],
+  "scripts": {
+    "check": "tsc -p jsconfig.json --noEmit",
+    "test": "node --test test/core.test.js test/db.test.js",
+    "package": "vsce package --allow-missing-repository --skip-license",
+    "test:host": "node test/host/run.mjs"
+  },
+  "dependencies": {
+    "@vscode/codicons": "^0.0.36",
+    "basic-ftp": "^5.0.5",
+    "mysql2": "^3.26.0",
+    "pg": "^8.23.1",
+    "ssh2-sftp-client": "^12.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "@types/vscode": "~1.90.0",
+    "@vscode/vsce": "^3.2.0",
+    "ftp-srv": "^4.6.3",
+    "typescript": "^5.6.0"
+  },
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "dispatch",
+          "title": "Dispatch",
+          "icon": "media/dispatch.svg"
+        }
+      ],
+      "secondarySidebar": [
+        {
+          "id": "dispatchRemote",
+          "title": "Remote Host",
+          "icon": "media/server.svg"
+        },
+        {
+          "id": "dispatchDatabase",
+          "title": "Database",
+          "icon": "media/database.svg"
+        }
+      ],
+      "panel": [
+        {
+          "id": "dispatchGit",
+          "title": "Git",
+          "icon": "media/git.svg"
+        }
+      ]
+    },
+    "views": {
+      "dispatch": [
+        {
+          "type": "webview",
+          "id": "dispatch.commit",
+          "name": "Commit"
+        }
+      ],
+      "dispatchRemote": [
+        {
+          "id": "dispatch.remoteHost",
+          "name": "Remote Host"
+        }
+      ],
+      "dispatchDatabase": [
+        {
+          "id": "dispatch.database",
+          "name": "Database"
+        }
+      ],
+      "dispatchGit": [
+        {
+          "type": "webview",
+          "id": "dispatch.log",
+          "name": "Log"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "dispatch.deployment.open",
+        "title": "Deployment…",
+        "category": "Dispatch",
+        "icon": "$(ellipsis)"
+      },
+      {
+        "command": "dispatch.showLog",
+        "title": "Show Log",
+        "category": "Dispatch",
+        "icon": "$(output)"
+      },
+      {
+        "command": "dispatch.upload",
+        "title": "Upload to Default Server",
+        "category": "Dispatch",
+        "icon": "$(cloud-upload)"
+      },
+      {
+        "command": "dispatch.uploadCommit",
+        "title": "Upload Last Commit to Default Server",
+        "category": "Dispatch"
+      },
+      {
+        "command": "dispatch.compare",
+        "title": "Compare with Deployed Version",
+        "category": "Dispatch"
+      },
+      {
+        "command": "dispatch.download",
+        "title": "Download from Default Server",
+        "category": "Dispatch"
+      },
+      {
+        "command": "dispatch.remote.refresh",
+        "title": "Refresh",
+        "category": "Dispatch",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "dispatch.remote.selectServer",
+        "title": "Select Server…",
+        "category": "Dispatch",
+        "icon": "$(server)"
+      },
+      {
+        "command": "dispatch.remote.open",
+        "title": "Open",
+        "category": "Dispatch"
+      },
+      {
+        "command": "dispatch.remote.compare",
+        "title": "Compare with Local Version",
+        "category": "Dispatch"
+      },
+      {
+        "command": "dispatch.remote.download",
+        "title": "Download from Here",
+        "category": "Dispatch"
+      },
+      {
+        "command": "dispatch.remote.downloadTo",
+        "title": "Download to…",
+        "category": "Dispatch"
+      },
+      {
+        "command": "dispatch.remote.downloadHere",
+        "title": "Download Here from Remote Host",
+        "category": "Dispatch"
+      },
+      {
+        "command": "dispatch.remote.uploadHere",
+        "title": "Upload Here…",
+        "category": "Dispatch"
+      },
+      {
+        "command": "dispatch.remote.delete",
+        "title": "Delete…",
+        "category": "Dispatch"
+      },
+      {
+        "command": "dispatch.remote.openInBrowser",
+        "title": "Open in Browser",
+        "category": "Dispatch"
+      },
+      {
+        "command": "dispatch.remote.disconnect",
+        "title": "Disconnect",
+        "category": "Dispatch",
+        "icon": "$(debug-disconnect)"
+      },
+      {
+        "command": "dispatch.clone",
+        "title": "Clone Repository…",
+        "category": "Dispatch",
+        "icon": "$(repo-clone)"
+      },
+      {
+        "command": "dispatch.db.add",
+        "title": "New Data Source…",
+        "category": "Dispatch",
+        "icon": "$(add)"
+      },
+      {
+        "command": "dispatch.db.edit",
+        "title": "Data Source Properties…",
+        "category": "Dispatch"
+      },
+      {
+        "command": "dispatch.db.remove",
+        "title": "Remove Data Source…",
+        "category": "Dispatch"
+      },
+      {
+        "command": "dispatch.db.refresh",
+        "title": "Refresh and Disconnect",
+        "category": "Dispatch",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "dispatch.db.open",
+        "title": "Open Table Data",
+        "category": "Dispatch"
+      },
+      {
+        "command": "dispatch.db.console",
+        "title": "New Query Console",
+        "category": "Dispatch",
+        "icon": "$(terminal)"
+      },
+      {
+        "command": "dispatch.db.run",
+        "title": "Run Statement",
+        "category": "Dispatch",
+        "icon": "$(play)"
+      },
+      {
+        "command": "dispatch.db.copyName",
+        "title": "Copy Name",
+        "category": "Dispatch"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "dispatch.remote.selectServer",
+          "when": "view == dispatch.remoteHost",
+          "group": "navigation@1"
+        },
+        {
+          "command": "dispatch.deployment.open",
+          "when": "view == dispatch.remoteHost",
+          "group": "navigation@2"
+        },
+        {
+          "command": "dispatch.remote.refresh",
+          "when": "view == dispatch.remoteHost",
+          "group": "navigation@3"
+        },
+        {
+          "command": "dispatch.remote.disconnect",
+          "when": "view == dispatch.remoteHost",
+          "group": "navigation@4"
+        },
+        {
+          "command": "dispatch.showLog",
+          "when": "view == dispatch.remoteHost",
+          "group": "z_more@1"
+        },
+        {
+          "command": "dispatch.db.add",
+          "when": "view == dispatch.database",
+          "group": "navigation@1"
+        },
+        {
+          "command": "dispatch.db.console",
+          "when": "view == dispatch.database",
+          "group": "navigation@2"
+        },
+        {
+          "command": "dispatch.db.refresh",
+          "when": "view == dispatch.database",
+          "group": "navigation@3"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "dispatch.remote.open",
+          "when": "view == dispatch.remoteHost && viewItem == dispatchFile",
+          "group": "1_open@1"
+        },
+        {
+          "command": "dispatch.remote.compare",
+          "when": "view == dispatch.remoteHost && viewItem == dispatchFile",
+          "group": "1_open@2"
+        },
+        {
+          "command": "dispatch.remote.openInBrowser",
+          "when": "view == dispatch.remoteHost && viewItem != dispatchRoot",
+          "group": "1_open@3"
+        },
+        {
+          "command": "dispatch.remote.download",
+          "when": "view == dispatch.remoteHost && viewItem == dispatchFile",
+          "group": "2_transfer@1"
+        },
+        {
+          "command": "dispatch.remote.downloadTo",
+          "when": "view == dispatch.remoteHost && viewItem != dispatchRoot",
+          "group": "2_transfer@2"
+        },
+        {
+          "command": "dispatch.remote.uploadHere",
+          "when": "view == dispatch.remoteHost && viewItem != dispatchFile",
+          "group": "2_transfer@3"
+        },
+        {
+          "command": "dispatch.remote.refresh",
+          "when": "view == dispatch.remoteHost && viewItem == dispatchRoot",
+          "group": "3_view@1"
+        },
+        {
+          "command": "dispatch.remote.delete",
+          "when": "view == dispatch.remoteHost && viewItem != dispatchRoot",
+          "group": "9_delete@1"
+        },
+        {
+          "command": "dispatch.db.open",
+          "when": "view == dispatch.database && viewItem == dispatchDb.table",
+          "group": "1_open@1"
+        },
+        {
+          "command": "dispatch.db.console",
+          "when": "view == dispatch.database",
+          "group": "1_open@2"
+        },
+        {
+          "command": "dispatch.db.copyName",
+          "when": "view == dispatch.database",
+          "group": "2_copy@1"
+        },
+        {
+          "command": "dispatch.db.edit",
+          "when": "view == dispatch.database && viewItem == dispatchDb.source",
+          "group": "3_source@1"
+        },
+        {
+          "command": "dispatch.db.remove",
+          "when": "view == dispatch.database && viewItem == dispatchDb.source",
+          "group": "3_source@2"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "dispatch.upload",
+          "group": "7_dispatch@1"
+        },
+        {
+          "command": "dispatch.compare",
+          "when": "!explorerResourceIsFolder",
+          "group": "7_dispatch@2"
+        },
+        {
+          "command": "dispatch.download",
+          "when": "!explorerResourceIsFolder",
+          "group": "7_dispatch@3"
+        },
+        {
+          "command": "dispatch.remote.downloadHere",
+          "when": "explorerResourceIsFolder && dispatch.remoteSelection",
+          "group": "7_dispatch@4"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "command": "dispatch.upload",
+          "group": "7_dispatch@1"
+        },
+        {
+          "command": "dispatch.compare",
+          "group": "7_dispatch@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "dispatch.remote.open",
+          "when": "false"
+        },
+        {
+          "command": "dispatch.remote.compare",
+          "when": "false"
+        },
+        {
+          "command": "dispatch.remote.download",
+          "when": "false"
+        },
+        {
+          "command": "dispatch.remote.downloadTo",
+          "when": "false"
+        },
+        {
+          "command": "dispatch.remote.downloadHere",
+          "when": "false"
+        },
+        {
+          "command": "dispatch.remote.uploadHere",
+          "when": "false"
+        },
+        {
+          "command": "dispatch.remote.delete",
+          "when": "false"
+        },
+        {
+          "command": "dispatch.remote.openInBrowser",
+          "when": "false"
+        },
+        {
+          "command": "dispatch.db.open",
+          "when": "false"
+        },
+        {
+          "command": "dispatch.db.edit",
+          "when": "false"
+        },
+        {
+          "command": "dispatch.db.remove",
+          "when": "false"
+        },
+        {
+          "command": "dispatch.db.copyName",
+          "when": "false"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "dispatch.db.run",
+          "when": "editorLangId == sql",
+          "group": "navigation@1"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Dispatch",
+      "properties": {
+        "dispatch.commitMessageModel": {
+          "type": "string",
+          "default": "haiku",
+          "description": "The Claude model that writes commit messages; the arrow beside the Claude button sets it too. «haiku» is the lightest on your usage and the default, «sonnet» reads a large diff more carefully, «opus» is the most thorough. An alias or a model's full name."
+        },
+        "dispatch.claudePath": {
+          "type": "string",
+          "default": "",
+          "description": "Path of the Claude Code command-line tool. Leave empty to look in the usual places (~/.local/bin/claude, Homebrew, PATH)."
+        },
+        "dispatch.commitMessagePrompt": {
+          "type": "string",
+          "default": "",
+          "editPresentation": "multilineText",
+          "description": "Your own instructions for the Claude button, added to what it is told: for example the language, the length, or a ticket number from the branch. $GIT_BRANCH_NAME becomes the current branch. Also set under the gear of the Commit panel."
+        }
+      }
+    },
+    "keybindings": [
+      {
+        "command": "dispatch.db.run",
+        "key": "ctrl+enter",
+        "mac": "cmd+enter",
+        "when": "editorTextFocus && editorLangId == sql"
+      }
+    ]
+  },
+  "icon": "media/icon.png",
+  "keywords": [
+    "git",
+    "commit",
+    "changelist",
+    "deploy",
+    "ftp",
+    "sftp",
+    "remote host",
+    "database"
+  ]
+}

@@ -1,0 +1,6 @@
+test/**
+jsconfig.json
+.vscodeignore
+*.vsix
+node_modules/.bin/**
+media/icon.svg
