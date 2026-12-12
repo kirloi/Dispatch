@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/kirloi/Dispatch/main/media/icon.png" alt="Dispatch icon" width="128">
+</p>
+
 # Dispatch
 
 A private extension for VSCodium / VS Code that puts a commit-and-deploy
