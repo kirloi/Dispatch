@@ -15,6 +15,7 @@ const deploymentPanel = require('./deploymentPanel');
 const clonePanel = require('./clonePanel');
 const { DatabaseView } = require('./databaseView');
 const remoteHost = require('./remoteHost');
+const update = require('./update');
 
 /** @param {vscode.ExtensionContext} context */
 function activate(context) {
@@ -22,6 +23,7 @@ function activate(context) {
     const commitView = new CommitView(context, deployer);
     const logView = new LogView(context, deployer, commitView);
 
+    update.register(context);
     const remote = remoteHost.register(context, deployer);
     const databaseView = new DatabaseView(context, deployer);
     databaseView.register(context);

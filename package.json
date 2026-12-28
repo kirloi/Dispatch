@@ -2,7 +2,7 @@
   "name": "dispatch",
   "displayName": "Dispatch",
   "description": "Commit and deploy from one place: changelists, upload on commit over FTP or SFTP, a Remote Host browser, the Git log, clone, and a Database view.",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "publisher": "local",
   "private": true,
   "license": "UNLICENSED",
@@ -22,7 +22,7 @@
   ],
   "scripts": {
     "check": "tsc -p jsconfig.json --noEmit",
-    "test": "node --test test/core.test.js test/db.test.js",
+    "test": "node --test test/core.test.js test/db.test.js test/update.test.js",
     "package": "vsce package --allow-missing-repository --skip-license",
     "test:host": "node test/host/run.mjs"
   },
@@ -98,6 +98,11 @@
       ]
     },
     "commands": [
+      {
+        "command": "dispatch.checkForUpdates",
+        "title": "Check for Updates",
+        "category": "Dispatch"
+      },
       {
         "command": "dispatch.deployment.open",
         "title": "Deployment…",
@@ -442,6 +447,11 @@
     "configuration": {
       "title": "Dispatch",
       "properties": {
+        "dispatch.autoUpdate": {
+          "type": "boolean",
+          "default": true,
+          "description": "Ask GitHub once a day for a new version of Dispatch and install it. It is used after the window is reloaded. Nothing about you or your projects is sent."
+        },
         "dispatch.commitMessageModel": {
           "type": "string",
           "default": "haiku",

@@ -118,6 +118,13 @@ chosen files is sent to Anthropic, as in any Claude Code session. Settings:
 `sonnet` reads a large diff more carefully, `opus` is the most thorough; the
 arrow beside the button sets it) and `dispatch.claudePath`.
 
+## New versions
+
+Once a day Dispatch asks GitHub for its last release, installs it when it is newer,
+and offers to reload the window. «Dispatch: Check for Updates» in the palette does
+it now, and `dispatch.autoUpdate` turns it off. A release needs its
+`dispatch-<version>.vsix` attached, with the tag `v<version>`.
+
 ## Where things are kept
 
 - Servers: `.vscode/deployment.json` in the project. Whether it goes in Git is
@@ -157,7 +164,7 @@ npm test             # path mapping, FTP against a local test server, SQLite
                      # (and MySQL when DISPATCH_TEST_MYSQL=host:port:user:password)
 npm run test:host    # the extension inside a hidden, throwaway editor instance
 npm run package      # dispatch-<version>.vsix
-codium --install-extension dispatch-0.6.1.vsix
+codium --install-extension dispatch-0.7.0.vsix
 ```
 
 `--ignore-scripts` keeps the optional native parts of the SSH library from
@@ -176,4 +183,5 @@ back to JavaScript without them.
 - `src/clonePanel.js`, `media/clone.js`: Clone Repository.
 - `src/db.js`, `src/databaseView.js`, `media/grid.js`: the Database view.
 - `media/ui.js`: what the pages share (elements, icons, the folder tree).
+- `src/update.js`: finds and installs a new version of Dispatch.
 - `src/extension.js`: wires the parts and the commands.
